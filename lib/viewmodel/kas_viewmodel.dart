@@ -64,10 +64,10 @@ class KasViewModel extends ChangeNotifier {
     List<KasPeriodModel> iuran = const [],
     List<TransactionModel> transaksi = const [],
     LocalStore? store,
-  })  : _auth = auth,
-        _store = store,
-        _iuran = [...iuran],
-        _transaksi = [...transaksi] {
+  }) : _auth = auth,
+       _store = store,
+       _iuran = [...iuran],
+       _transaksi = [...transaksi] {
     _iuran.sort(_urutTenggat);
     _transaksi.sort(_terbaruDulu);
     _auth.addListener(_onAuth);
@@ -96,8 +96,9 @@ class KasViewModel extends ChangeNotifier {
 
   List<UserModel> get anggota => _auth.anggota;
   late final List<KasPeriodModel> iuran = UnmodifiableListView(_iuran);
-  late final List<TransactionModel> transaksi =
-      UnmodifiableListView(_transaksi);
+  late final List<TransactionModel> transaksi = UnmodifiableListView(
+    _transaksi,
+  );
 
   int get totalPemasukan => _totalPemasukan;
   int get totalPengeluaran => _totalPengeluaran;
@@ -158,8 +159,11 @@ class KasViewModel extends ChangeNotifier {
     for (var k = 0; k < n; k++) {
       final tgl = switch (periode) {
         PeriodeIuran.sekali => tenggat,
-        PeriodeIuran.mingguan =>
-          DateTime(tenggat.year, tenggat.month, tenggat.day + 7 * k),
+        PeriodeIuran.mingguan => DateTime(
+          tenggat.year,
+          tenggat.month,
+          tenggat.day + 7 * k,
+        ),
         PeriodeIuran.bulanan => _tambahBulan(tenggat, k),
       };
       final label = switch (periode) {
@@ -307,34 +311,46 @@ class KasViewModel extends ChangeNotifier {
     DateTime? sampai,
   }) {
     final q = query.trim().toLowerCase();
-    final awal = dari == null ? null : DateTime(dari.year, dari.month, dari.day);
+    final awal = dari == null
+        ? null
+        : DateTime(dari.year, dari.month, dari.day);
     final akhir = sampai == null
         ? null
         : DateTime(sampai.year, sampai.month, sampai.day + 1);
-    return _transaksi.where((t) {
-      if (tipe != null && t.tipe != tipe) return false;
-      if (kategori != null && t.kategori != kategori) return false;
-      if (awal != null && t.tglTransaksi.isBefore(awal)) return false;
-      if (akhir != null && !t.tglTransaksi.isBefore(akhir)) return false;
-      if (q.isNotEmpty &&
-          !'${t.kategori} ${t.keterangan}'.toLowerCase().contains(q)) {
-        return false;
-      }
-      return true;
-    }).toList(growable: false);
+    return _transaksi
+        .where((t) {
+          if (tipe != null && t.tipe != tipe) return false;
+          if (kategori != null && t.kategori != kategori) return false;
+          if (awal != null && t.tglTransaksi.isBefore(awal)) return false;
+          if (akhir != null && !t.tglTransaksi.isBefore(akhir)) return false;
+          if (q.isNotEmpty &&
+              !'${t.kategori} ${t.keterangan}'.toLowerCase().contains(q)) {
+            return false;
+          }
+          return true;
+        })
+        .toList(growable: false);
   }
 
   // -------------------------------------------------- Kelola anggota -------
 
-  String? tambahAnggota({required String nim, required String nama}) =>
-      _auth.tambahAnggota(nim: nim, nama: nama);
+  String? tambahAnggota({
+    required String nim,
+    required String nama,
+    required String password,
+  }) => _auth.tambahAnggota(nim: nim, nama: nama, password: password);
 
   String? ubahAnggota({
     required String id,
     required String nim,
     required String nama,
-  }) =>
-      _auth.ubahAnggota(id: id, nim: nim, nama: nama);
+    String? passwordBaru,
+  }) => _auth.ubahAnggota(
+    id: id,
+    nim: nim,
+    nama: nama,
+    passwordBaru: passwordBaru,
+  );
 
   String? hapusAnggota(String id) {
     if (_transaksi.any((t) => t.anggotaId == id)) {
@@ -411,8 +427,9 @@ class KasViewModel extends ChangeNotifier {
   String? _cekSaldo(Iterable<TransactionModel> setelah) {
     final s = setelah.fold<int>(
       0,
-      (sum, t) =>
-          t.tipe == TransactionType.pemasukan ? sum + t.nominal : sum - t.nominal,
+      (sum, t) => t.tipe == TransactionType.pemasukan
+          ? sum + t.nominal
+          : sum - t.nominal,
     );
     if (s < 0) {
       return 'Perubahan ini membuat saldo kas negatif (${rupiah(s)}).';

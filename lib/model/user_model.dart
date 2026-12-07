@@ -7,8 +7,6 @@ enum UserRole {
   final String label;
 }
 
-/// Satu orang di kelas. Anggota yang didaftarkan bendahara belum punya akun
-/// (passwordHash null) sampai ia registrasi dengan NIM yang sama.
 class UserModel {
   const UserModel({
     required this.id,
@@ -31,33 +29,33 @@ class UserModel {
   UserModel copyWith({
     String? nim,
     String? nama,
+    UserRole? role,
     String? passwordHash,
     String? salt,
-  }) =>
-      UserModel(
-        id: id,
-        nim: nim ?? this.nim,
-        nama: nama ?? this.nama,
-        role: role,
-        passwordHash: passwordHash ?? this.passwordHash,
-        salt: salt ?? this.salt,
-      );
+  }) => UserModel(
+    id: id,
+    nim: nim ?? this.nim,
+    nama: nama ?? this.nama,
+    role: role ?? this.role,
+    passwordHash: passwordHash ?? this.passwordHash,
+    salt: salt ?? this.salt,
+  );
 
   factory UserModel.fromJson(Map<String, dynamic> json) => UserModel(
-        id: json['id'] as String,
-        nim: json['nim'] as String,
-        nama: json['nama'] as String,
-        role: UserRole.values.byName(json['role'] as String),
-        passwordHash: json['password_hash'] as String?,
-        salt: json['salt'] as String?,
-      );
+    id: json['id'] as String,
+    nim: json['nim'] as String,
+    nama: json['nama'] as String,
+    role: UserRole.values.byName(json['role'] as String),
+    passwordHash: json['password_hash'] as String?,
+    salt: json['salt'] as String?,
+  );
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'nim': nim,
-        'nama': nama,
-        'role': role.name,
-        'password_hash': passwordHash,
-        'salt': salt,
-      };
+    'id': id,
+    'nim': nim,
+    'nama': nama,
+    'role': role.name,
+    'password_hash': passwordHash,
+    'salt': salt,
+  };
 }

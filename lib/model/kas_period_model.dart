@@ -26,22 +26,21 @@ class KasPeriodModel {
   bool get lewatTenggat {
     final now = DateTime.now();
     final hariIni = DateTime(now.year, now.month, now.day);
-    final tenggat =
-        DateTime(tglTenggat.year, tglTenggat.month, tglTenggat.day);
+    final tenggat = DateTime(tglTenggat.year, tglTenggat.month, tglTenggat.day);
     return hariIni.isAfter(tenggat);
   }
 
   factory KasPeriodModel.fromJson(Map<String, dynamic> json) => KasPeriodModel(
-        id: json['id'] as String,
-        namaTagihan: json['nama_tagihan'] as String,
-        nominal: (json['nominal'] as num).toInt(),
-        tglTenggat: DateTime.parse(json['tgl_tenggat'] as String),
-      );
+    id: json['id'] as String,
+    namaTagihan: json['nama_tagihan'] as String,
+    nominal: (json['nominal'] as num).toInt(),
+    tglTenggat: DateTime.parse(json['tgl_tenggat'] as String),
+  );
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'nama_tagihan': namaTagihan,
-        'nominal': nominal,
-        'tgl_tenggat': tglTenggat.toIso8601String(),
-      };
+    'id': id,
+    'nama_tagihan': namaTagihan,
+    'nominal': nominal,
+    'tgl_tenggat': tglTenggat.toIso8601String(),
+  };
 }

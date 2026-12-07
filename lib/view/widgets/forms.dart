@@ -55,10 +55,10 @@ Future<void> _showSheet(BuildContext context, Widget child) {
 }
 
 InputDecoration _dekor(String label, {String? prefix}) => InputDecoration(
-      labelText: label,
-      prefixText: prefix,
-      border: const OutlineInputBorder(),
-    );
+  labelText: label,
+  prefixText: prefix,
+  border: const OutlineInputBorder(),
+);
 
 // ---------------------------------------------------------------- Transaksi --
 
@@ -66,8 +66,7 @@ InputDecoration _dekor(String label, {String? prefix}) => InputDecoration(
 Future<void> showTransaksiSheet(
   BuildContext context, {
   TransactionModel? initial,
-}) =>
-    _showSheet(context, _TransaksiForm(initial: initial));
+}) => _showSheet(context, _TransaksiForm(initial: initial));
 
 class _TransaksiForm extends StatefulWidget {
   const _TransaksiForm({this.initial});
@@ -84,8 +83,9 @@ class _TransaksiFormState extends State<_TransaksiForm> {
   late final _nominalCtrl = TextEditingController(
     text: widget.initial?.nominal.toString(),
   );
-  late final _keterangan =
-      TextEditingController(text: widget.initial?.keterangan);
+  late final _keterangan = TextEditingController(
+    text: widget.initial?.keterangan,
+  );
   late TransactionType _tipe =
       widget.initial?.tipe ?? TransactionType.pemasukan;
   late DateTime _tanggal = widget.initial == null
@@ -333,7 +333,9 @@ class _IuranFormState extends State<_IuranForm> {
               ),
               validator: (v) {
                 final n = int.tryParse(v ?? '');
-                return (n == null || n < 1 || n > 52) ? 'Isi 1 sampai 52' : null;
+                return (n == null || n < 1 || n > 52)
+                    ? 'Isi 1 sampai 52'
+                    : null;
               },
             ),
           ],
@@ -361,8 +363,7 @@ Future<void> showPembayaranSheet(
   BuildContext context, {
   required KasPeriodModel iuran,
   required UserModel anggota,
-}) =>
-    _showSheet(context, _PembayaranForm(iuran: iuran, anggota: anggota));
+}) => _showSheet(context, _PembayaranForm(iuran: iuran, anggota: anggota));
 
 class _PembayaranForm extends StatefulWidget {
   const _PembayaranForm({required this.iuran, required this.anggota});
@@ -377,8 +378,7 @@ class _PembayaranForm extends StatefulWidget {
 class _PembayaranFormState extends State<_PembayaranForm> {
   final _formKey = GlobalKey<FormState>();
   late final _nominalCtrl = TextEditingController(
-    text: AppScope.of(context)
-        .kas
+    text: AppScope.of(context).kas
         .sisa(widget.iuran, widget.anggota.id)
         .toString(),
   );
@@ -469,11 +469,14 @@ class _AnggotaFormState extends State<_AnggotaForm> {
   final _formKey = GlobalKey<FormState>();
   late final _nim = TextEditingController(text: widget.initial?.nim);
   late final _nama = TextEditingController(text: widget.initial?.nama);
+  final _sandi = TextEditingController();
+  bool _lihatSandi = false;
 
   @override
   void dispose() {
     _nim.dispose();
     _nama.dispose();
+    _sandi.dispose();
     super.dispose();
   }
 
@@ -483,14 +486,26 @@ class _AnggotaFormState extends State<_AnggotaForm> {
     final messenger = ScaffoldMessenger.of(context);
     final initial = widget.initial;
     final error = initial == null
-        ? kas.tambahAnggota(nim: _nim.text, nama: _nama.text)
-        : kas.ubahAnggota(id: initial.id, nim: _nim.text, nama: _nama.text);
+        ? kas.tambahAnggota(
+            nim: _nim.text,
+            nama: _nama.text,
+            password: _sandi.text,
+          )
+        : kas.ubahAnggota(
+            id: initial.id,
+            nim: _nim.text,
+            nama: _nama.text,
+            passwordBaru: _sandi.text,
+          );
     if (error != null) {
       snack(messenger, error, error: true);
       return;
     }
     Navigator.pop(context);
-    snack(messenger, initial == null ? 'Anggota ditambahkan.' : 'Data disimpan.');
+    snack(
+      messenger,
+      initial == null ? 'Anggota ditambahkan.' : 'Data disimpan.',
+    );
   }
 
   @override
@@ -520,9 +535,42 @@ class _AnggotaFormState extends State<_AnggotaForm> {
           const SizedBox(height: 12),
           TextFormField(
             controller: _nama,
+            textInputAction: TextInputAction.next,
             textCapitalization: TextCapitalization.words,
             decoration: _dekor('Nama lengkap'),
             validator: (v) => _wajib(v, 'Nama'),
+          ),
+          const SizedBox(height: 12),
+          TextFormField(
+            controller: _sandi,
+            obscureText: !_lihatSandi,
+            textInputAction: TextInputAction.done,
+            decoration: InputDecoration(
+              labelText: editing
+                  ? 'Kata sandi baru (opsional)'
+                  : 'Kata sandi awal',
+              helperText: editing
+                  ? 'Kosongkan jika tidak ingin mengubah kata sandi'
+                  : 'Minimal 6 karakter untuk login anggota',
+              border: const OutlineInputBorder(),
+              suffixIcon: IconButton(
+                tooltip: _lihatSandi ? 'Sembunyikan' : 'Tampilkan',
+                icon: Icon(
+                  _lihatSandi ? Icons.visibility_off : Icons.visibility,
+                ),
+                onPressed: () => setState(() => _lihatSandi = !_lihatSandi),
+              ),
+            ),
+            validator: (v) {
+              if (!editing) {
+                if (v == null || v.length < 6) {
+                  return 'Kata sandi minimal 6 karakter';
+                }
+              } else if (v != null && v.isNotEmpty && v.length < 6) {
+                return 'Kata sandi baru minimal 6 karakter';
+              }
+              return null;
+            },
             onFieldSubmitted: (_) => _simpan(),
           ),
           const SizedBox(height: 20),

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../app_scope.dart';
 import '../data/demo_data.dart';
-import 'registrasi_page.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -26,7 +25,6 @@ class _LoginPageState extends State<LoginPage> {
 
   void _login() {
     final error = AppScope.of(context).auth.login(_nim.text, _sandi.text);
-    // Jika berhasil, halaman ini otomatis diganti dashboard sesuai peran.
     if (error != null) setState(() => _error = error);
   }
 
@@ -56,7 +54,7 @@ class _LoginPageState extends State<LoginPage> {
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    'Kas Kelas',
+                    'ClassPay',
                     textAlign: TextAlign.center,
                     style: text.headlineSmall?.copyWith(
                       fontWeight: FontWeight.bold,
@@ -115,14 +113,11 @@ class _LoginPageState extends State<LoginPage> {
                       child: Text('Masuk'),
                     ),
                   ),
-                  TextButton(
-                    onPressed: () => Navigator.push(
-                      context,
-                      MaterialPageRoute<void>(
-                        builder: (_) => const RegistrasiPage(),
-                      ),
-                    ),
-                    child: const Text('Belum punya akun? Registrasi'),
+                  const SizedBox(height: 12),
+                  Text(
+                    'Akun anggota dibuatkan langsung oleh Bendahara kelas.',
+                    textAlign: TextAlign.center,
+                    style: text.bodySmall?.copyWith(color: cs.onSurfaceVariant),
                   ),
                   if (demo.isNotEmpty) ...[
                     const SizedBox(height: 24),
